@@ -42,7 +42,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This email already belongs to an admin account." }, { status: 409 });
   }
 
-  const origin = new URL(request.url).origin;
+  // Always point invite/reset emails at the real public site, never at
+  // whatever host the admin happened to be using the dashboard from
+  // (e.g. localhost during local testing) — the recipient opens this
+  // link on their own device, not the admin's.
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   if (decision.action === "invite") {
     const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
