@@ -10,6 +10,7 @@ type Student = {
   full_name: string | null;
   role: "student" | "admin";
   access_tags: string[];
+  is_active: boolean;
 };
 
 export function StudentsPanel() {
@@ -87,9 +88,27 @@ export function StudentsPanel() {
     loadStudents();
   };
 
+  const setActive = async (studentId: string, isActive: boolean) => {
+    await fetch(`/api/admin/students/${studentId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive }),
+    });
+    loadStudents();
+  };
+
+  const pendingCount = students?.filter((s) => !s.is_active).length ?? 0;
+
   return (
     <section className="rounded-[26px] bg-white p-6 shadow-[0_18px_40px_rgba(71,60,51,0.14)]">
-      <h2 className="font-heading text-lg font-extrabold text-deep">Students</h2>
+      <h2 className="font-heading text-lg font-extrabold text-deep">
+        Students
+        {pendingCount > 0 && (
+          <span className="ml-2 rounded-full bg-stamp/10 px-2.5 py-0.5 text-xs font-bold text-stamp">
+            {pendingCount} pending approval
+          </span>
+        )}
+      </h2>
 
       <form onSubmit={handleCreate} className="mt-4 space-y-3 rounded-[22px] bg-sage-tint p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -125,11 +144,38 @@ export function StudentsPanel() {
       <div className="mt-6 space-y-4">
         {students === null && <p className="text-sm text-cocoa-muted">Loading...</p>}
         {students?.map((student) => (
-          <div key={student.id} className="rounded-[22px] border border-line p-4">
-            <p className="text-sm font-semibold text-cocoa">
-              {student.full_name || student.email} {student.role === "admin" && "(admin)"}
-            </p>
-            <p className="text-xs text-cocoa-muted">{student.email}</p>
+          <div
+            key={student.id}
+            className={`rounded-[22px] border p-4 ${!student.is_active ? "border-stamp/40 bg-stamp/5" : "border-line"}`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-cocoa">
+                  {student.full_name || student.email} {student.role === "admin" && "(admin)"}
+                </p>
+                <p className="text-xs text-cocoa-muted">{student.email}</p>
+              </div>
+
+              {student.role === "student" && (
+                <div className="flex items-center gap-2">
+                  {!student.is_active && (
+                    <span className="rounded-full bg-stamp/10 px-2.5 py-0.5 text-xs font-bold text-stamp">
+                      Pending approval
+                    </span>
+                  )}
+                  <button
+                    onClick={() => setActive(student.id, !student.is_active)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                      student.is_active
+                        ? "bg-cream text-cocoa-muted hover:bg-sage-tint"
+                        : "bg-forest text-cream hover:bg-deep"
+                    }`}
+                  >
+                    {student.is_active ? "Deactivate" : "Activate"}
+                  </button>
+                </div>
+              )}
+            </div>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
               {student.access_tags.map((tag) => (

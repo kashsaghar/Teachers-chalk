@@ -10,7 +10,7 @@ export async function GET() {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, email, full_name, role, access_tags, created_at")
+    .select("id, email, full_name, role, access_tags, is_active, created_at")
     .order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -39,9 +39,13 @@ export async function POST(request: Request) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  if (fullName) {
-    await supabase.from("profiles").update({ full_name: fullName }).eq("id", data.user.id);
-  }
+  // An admin pre-registering a student is itself the approval — unlike a
+  // self-service sign-up, this account should be usable the moment the
+  // student signs in, not stuck pending.
+  await supabase
+    .from("profiles")
+    .update({ full_name: fullName || null, is_active: true })
+    .eq("id", data.user.id);
 
   return NextResponse.json({ id: data.user.id, email });
 }

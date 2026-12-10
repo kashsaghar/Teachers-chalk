@@ -6,7 +6,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { destinationForRole } from "@/lib/roles";
 
 export const metadata: Metadata = {
-  title: "Student Login | Teacher's Chalk",
+  title: "Sign In | Teacher's Chalk",
 };
 
 export default async function LoginPage({
@@ -25,8 +25,8 @@ export default async function LoginPage({
   return (
     <div className="mx-auto max-w-md px-4 py-16 md:px-6">
       <p className="text-center font-caveat text-2xl text-forest">welcome back</p>
-      <h1 className="mt-1 text-center font-heading text-3xl font-extrabold text-deep">Student Login</h1>
-      <p className="mt-2 text-center text-sm text-cocoa-muted">Sign in to watch your private class recordings.</p>
+      <h1 className="mt-1 text-center font-heading text-3xl font-extrabold text-deep">Sign In</h1>
+      <p className="mt-2 text-center text-sm text-cocoa-muted">Sign in to access your Teacher&apos;s Chalk account.</p>
       <div className="mt-8">
         <Suspense>
           <LoginForm explicitRedirect={explicitRedirect} />

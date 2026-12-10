@@ -3,14 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { resolvePostAuthRedirect } from "@/lib/roles";
 import { GoogleIcon } from "@/components/ui/BrandIcons";
 
 const ERROR_MESSAGES: Record<string, string> = {
   oauth: "Google sign-in didn't go through. Please try again.",
-  deactivated: "Your account has been deactivated. Contact your administrator.",
+  deactivated: "Your account isn't active yet. If you just signed up, an admin needs to approve it first — otherwise contact your administrator.",
   "no-profile": "We couldn't find an account for that sign-in. Contact your administrator.",
 };
 
@@ -26,6 +26,7 @@ export function LoginForm({ explicitRedirect }: { explicitRedirect?: string }) {
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -89,7 +90,7 @@ export function LoginForm({ explicitRedirect }: { explicitRedirect?: string }) {
     <div className="rounded-[26px] bg-white p-6 text-center shadow-[0_18px_40px_rgba(71,60,51,0.14)] md:p-8">
       <h2 className="font-heading text-lg font-extrabold text-cocoa">Sign in</h2>
       <p className="mt-1 text-sm text-cocoa-muted">
-        Use your email and password, or continue with Google — your teacher unlocks your classes after you sign in.
+        Use your email and password, or continue with Google.
       </p>
 
       <form onSubmit={handlePasswordSignIn} className="mt-5 space-y-3 text-left">
@@ -101,14 +102,24 @@ export function LoginForm({ explicitRedirect }: { explicitRedirect?: string }) {
           onChange={(e) => setEmail(e.target.value)}
           className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-cream px-4 py-2 text-sm focus:border-forest focus:outline-none"
         />
-        <input
-          type="password"
-          required
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-cream px-4 py-2 text-sm focus:border-forest focus:outline-none"
-        />
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            required
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-cream px-4 py-2 pr-11 text-sm focus:border-forest focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-cocoa-muted hover:text-cocoa"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
         <button
           type="submit"
           disabled={passwordLoading}
@@ -152,7 +163,13 @@ export function LoginForm({ explicitRedirect }: { explicitRedirect?: string }) {
         </div>
       )}
 
-      <p className="mt-5 text-xs text-cocoa-muted">Not sure if you&apos;re enrolled yet? Message us on WhatsApp.</p>
+      <p className="mt-5 text-xs text-cocoa-muted">
+        New here?{" "}
+        <Link href="/auth/sign-up" className="font-semibold text-forest hover:underline">
+          Create an account
+        </Link>
+        , or message us on WhatsApp if you need help.
+      </p>
     </div>
   );
 }

@@ -39,7 +39,10 @@ async function main() {
     console.log(`Created user ${userId}`);
   }
 
-  const { error: updateError } = await supabase.from("profiles").update({ role: "admin" }).eq("id", userId);
+  const { error: updateError } = await supabase
+    .from("profiles")
+    .update({ role: "admin", is_active: true })
+    .eq("id", userId);
   if (updateError) throw updateError;
 
   console.log(`${email} is now an admin. Log in at /login.`);

@@ -22,7 +22,7 @@ export function AuthNavLink({
   if (status === "loading" || status === "guest") {
     return (
       <Link href="/login" className={className} onClick={onNavigate}>
-        <User className="h-4 w-4" /> Student Login
+        <User className="h-4 w-4" /> Sign In
       </Link>
     );
   }

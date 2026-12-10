@@ -50,17 +50,23 @@ export async function POST(request: Request) {
     });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-    await supabase.from("profiles").update({ role: "teacher", full_name: fullName || null }).eq("id", data.user.id);
+    // Inviting a teacher is an explicit admin approval, so the account is
+    // active immediately rather than sitting in the default pending state.
+    await supabase
+      .from("profiles")
+      .update({ role: "teacher", full_name: fullName || null, is_active: true })
+      .eq("id", data.user.id);
     return NextResponse.json({ id: data.user.id, email, invited: true });
   }
 
   // promote-existing: an account for this email already exists (pre-registered
   // student or a Google-only signup) — update their role in place rather than
   // creating a second auth.users row, and send a password-set link since they
-  // may not have one yet.
+  // may not have one yet. Promoting them is also an implicit approval, so
+  // clear any pending state (e.g. an unsupervised Google sign-up) too.
   const { error: updateError } = await supabase
     .from("profiles")
-    .update({ role: "teacher", ...(fullName ? { full_name: fullName } : {}) })
+    .update({ role: "teacher", is_active: true, ...(fullName ? { full_name: fullName } : {}) })
     .eq("id", decision.userId);
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
 
