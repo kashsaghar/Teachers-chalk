@@ -20,16 +20,31 @@ export function SetPasswordForm() {
     const supabase = createClient();
     let ignore = false;
 
-    const check = async () => {
+    const establishSession = async () => {
+      // Invite/recovery links land here with the session tokens in the URL
+      // hash (#access_token=...&refresh_token=...&type=invite). The auth
+      // client's automatic detection of this can race with Next.js's own
+      // router hydration on first load and silently miss it, leaving a
+      // perfectly valid link looking "expired" — so we parse the hash and
+      // establish the session ourselves instead of relying on that.
+      if (typeof window !== "undefined" && window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+        if (accessToken && refreshToken) {
+          await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+      }
+
       const { data } = await supabase.auth.getSession();
       if (!ignore) setStatus(data.session ? "ready" : "no-session");
     };
 
-    check();
+    establishSession();
 
-    // Invite/recovery links land here with the token in the URL; the
-    // browser client parses it and fires one of these events once the
-    // session is actually established, which can happen after our first check above.
+    // Covers the case where detection does succeed on its own, or where a
+    // password-recovery session changes after the initial check above.
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && !ignore) {
         setStatus("ready");
