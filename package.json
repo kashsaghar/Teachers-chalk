@@ -8,7 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "sync-youtube": "node --env-file=.env.local --import tsx scripts/sync-youtube.ts",
-    "create-admin": "node --env-file=.env.local --import tsx scripts/create-admin.ts"
+    "create-admin": "node --env-file=.env.local --import tsx scripts/create-admin.ts",
+    "setup-notes-storage": "node --env-file=.env.local --import tsx scripts/setup-notes-storage.ts",
+    "test": "vitest run tests/unit",
+    "test:watch": "vitest tests/unit",
+    "test:db": "vitest run tests/db --no-file-parallelism",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -31,6 +38,7 @@
     "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.4"
   }
 }

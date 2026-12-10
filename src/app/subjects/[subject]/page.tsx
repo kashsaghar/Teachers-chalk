@@ -7,11 +7,12 @@ import { TestimonialCard } from "@/components/ui/TestimonialCard";
 import { VideoGrid } from "@/components/lectures/VideoGrid";
 import { SubjectCard } from "@/components/ui/SubjectCard";
 import { subjects } from "@/data/subjects";
-import { teachers } from "@/data/teachers";
-import { testimonials } from "@/data/testimonials";
 import { getAllVideos } from "@/lib/youtube";
 import { getWhatsAppLink } from "@/lib/whatsapp";
-import { site } from "@/data/site";
+import { getResolvedSubjects } from "@/lib/cms/subjects";
+import { getResolvedTeachers } from "@/lib/cms/teacherProfiles";
+import { getHomepageSections } from "@/lib/cms/homepageSections";
+import { getSiteSettings } from "@/lib/cms/siteSettings";
 
 export const revalidate = 86400;
 
@@ -29,7 +30,8 @@ export async function generateMetadata({
   params: Promise<{ subject: string }>;
 }): Promise<Metadata> {
   const { subject: slug } = await params;
-  const subject = subjects.find((s) => s.slug === slug);
+  const resolvedSubjects = await getResolvedSubjects();
+  const subject = resolvedSubjects.find((s) => s.slug === slug);
   if (!subject) return {};
 
   return {
@@ -44,13 +46,19 @@ export default async function SubjectPage({
   params: Promise<{ subject: string }>;
 }) {
   const { subject: slug } = await params;
-  const subject = subjects.find((s) => s.slug === slug);
+  const resolvedSubjects = await getResolvedSubjects();
+  const subject = resolvedSubjects.find((s) => s.slug === slug);
   if (!subject) notFound();
 
-  const videos = await getAllVideos();
+  const [videos, teachers, sections, settings] = await Promise.all([
+    getAllVideos(),
+    getResolvedTeachers(),
+    getHomepageSections(),
+    getSiteSettings(),
+  ]);
   const subjectVideos = videos.filter((v) => v.subject === subject.videoSubject);
   const subjectTeachers = teachers.filter((t) => t.subjects.includes(subject.videoSubject));
-  const subjectTestimonials = testimonials.filter((t) => t.subject === subject.videoSubject);
+  const subjectTestimonials = sections.testimonials.content.items.filter((t) => t.subject === subject.videoSubject);
 
   const courseJsonLd = {
     "@context": "https://schema.org",
@@ -59,7 +67,7 @@ export default async function SubjectPage({
     description: `Online ${subject.label} tuition for O Level, A Level, IGCSE and Edexcel, with live classes, notes, past papers and free video lectures.`,
     provider: {
       "@type": "EducationalOrganization",
-      name: site.name,
+      name: settings.name,
       url: siteUrl,
     },
   };
@@ -82,7 +90,7 @@ export default async function SubjectPage({
       <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
         {subjectTeachers.length > 0 && (
           <section className="mb-12">
-            <h2 className="mb-4 font-heading text-xl font-bold text-cocoa">Your teacher</h2>
+            <h2 className="mb-4 font-heading text-xl font-bold text-cocoa">Your faculty</h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {subjectTeachers.map((t) => (
                 <TeacherCard key={t.slug} teacher={t} />
@@ -153,7 +161,7 @@ export default async function SubjectPage({
         <div className="mt-12">
           <h2 className="mb-4 font-heading text-xl font-bold text-cocoa">Other subjects</h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {subjects
+            {resolvedSubjects
               .filter((s) => s.slug !== subject.slug)
               .map((s) => (
                 <SubjectCard key={s.slug} subject={s} videoCount={videos.filter((v) => v.subject === s.videoSubject).length} />

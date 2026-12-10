@@ -2,15 +2,15 @@ import { BookOpen, Clock, GraduationCap, Users } from "lucide-react";
 import { StatItem } from "@/components/ui/StatItem";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
-import { stats } from "@/data/stats";
+import type { Stat } from "@/data/stats";
 
 const ICON_BG = ["bg-butter", "bg-sage", "bg-peach", "bg-cream"];
 const ICON_TEXT = ["text-cocoa", "text-deep", "text-cocoa", "text-forest"];
 const ICONS = [Clock, Users, null, BookOpen];
 
-export function Stats() {
+export function Stats({ stats }: { stats: Stat[] }) {
   return (
-    <section className="bg-cream py-10 md:py-14">
+    <section className="bg-cream py-14 md:py-16">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <Reveal className="relative overflow-hidden rounded-[40px] bg-deep px-6 py-10 md:px-10 md:py-12">
           <GraduationCap

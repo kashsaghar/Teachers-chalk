@@ -1,149 +1,158 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AlertCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/Button";
+import { resolvePostAuthRedirect } from "@/lib/roles";
 import { GoogleIcon } from "@/components/ui/BrandIcons";
 
-export function LoginForm({ redirectTo }: { redirectTo: string }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+const ERROR_MESSAGES: Record<string, string> = {
+  oauth: "Google sign-in didn't go through. Please try again.",
+  deactivated: "Your account has been deactivated. Contact your administrator.",
+  "no-profile": "We couldn't find an account for that sign-in. Contact your administrator.",
+};
+
+export function LoginForm({ explicitRedirect }: { explicitRedirect?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const oauthError = searchParams.get("error") === "oauth";
+  const urlError = searchParams.get("error");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-    try {
-      const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordLoading, setPasswordLoading] = useState(false);
 
-      if (signInError) {
-        setError(
-          signInError.message.toLowerCase().includes("invalid")
-            ? "Incorrect email or password."
-            : signInError.message
-        );
-        setLoading(false);
-        return;
-      }
-
-      router.push(redirectTo);
-      router.refresh();
-    } catch {
-      setError("Something went wrong signing you in. Please try again.");
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleSignUp = async () => {
+  const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
-    setError(null);
+    setGoogleError(null);
 
     try {
       const supabase = createClient();
+      const callbackUrl = new URL(`${window.location.origin}/auth/callback`);
+      if (explicitRedirect) callbackUrl.searchParams.set("next", explicitRedirect);
+
       const { error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
-        },
+        options: { redirectTo: callbackUrl.toString() },
       });
 
       if (oauthErr) {
-        setError(oauthErr.message);
+        setGoogleError(oauthErr.message);
         setGoogleLoading(false);
       }
       // On success the browser navigates to Google; no need to reset state here.
     } catch {
-      setError("Couldn't start Google sign-up. Please try again.");
+      setGoogleError("Couldn't start Google sign-in. Please try again.");
       setGoogleLoading(false);
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border-2 border-accent-dark bg-accent/10 p-6 md:p-8">
-        <p className="text-xs font-bold uppercase tracking-wide text-accent-dark">New student</p>
-        <h2 className="mt-1 text-lg font-bold text-ink">Sign up</h2>
-        <p className="mt-1 text-sm text-slate">
-          First time here? Create your account with Google — your teacher will unlock your classes shortly
-          after.
-        </p>
-        <button
-          type="button"
-          onClick={handleGoogleSignUp}
-          disabled={googleLoading}
-          className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-ink hover:bg-accent-dark disabled:pointer-events-none disabled:opacity-50"
-        >
-          <GoogleIcon className="h-4 w-4" />
-          {googleLoading ? "Redirecting..." : "Sign up with Google"}
-        </button>
-      </section>
+  const handlePasswordSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordLoading(true);
+    setPasswordError(null);
 
-      <div className="flex items-center gap-3 text-xs text-slate">
-        <span className="h-px flex-1 bg-border" />
-        already enrolled?
-        <span className="h-px flex-1 bg-border" />
+    const supabase = createClient();
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (signInError || !data.user) {
+      setPasswordError(signInError?.message || "Couldn't sign in. Check your email and password.");
+      setPasswordLoading(false);
+      return;
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, is_active")
+      .eq("id", data.user.id)
+      .single();
+
+    const decision = resolvePostAuthRedirect(profile, explicitRedirect ?? null);
+
+    if (!decision.ok) {
+      await supabase.auth.signOut();
+      setPasswordError(ERROR_MESSAGES[decision.reason]);
+      setPasswordLoading(false);
+      return;
+    }
+
+    router.push(decision.destination);
+    router.refresh();
+  };
+
+  return (
+    <div className="rounded-[26px] bg-white p-6 text-center shadow-[0_18px_40px_rgba(71,60,51,0.14)] md:p-8">
+      <h2 className="font-heading text-lg font-extrabold text-cocoa">Sign in</h2>
+      <p className="mt-1 text-sm text-cocoa-muted">
+        Use your email and password, or continue with Google — your teacher unlocks your classes after you sign in.
+      </p>
+
+      <form onSubmit={handlePasswordSignIn} className="mt-5 space-y-3 text-left">
+        <input
+          type="email"
+          required
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-cream px-4 py-2 text-sm focus:border-forest focus:outline-none"
+        />
+        <input
+          type="password"
+          required
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="min-h-11 w-full rounded-full border-[1.5px] border-line bg-cream px-4 py-2 text-sm focus:border-forest focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={passwordLoading}
+          className="min-h-11 w-full rounded-full bg-forest text-sm font-bold text-cream transition-colors hover:bg-deep disabled:pointer-events-none disabled:opacity-50"
+        >
+          {passwordLoading ? "Signing in..." : "Sign in"}
+        </button>
+        <div className="text-center">
+          <Link href="/auth/forgot-password" className="text-xs font-semibold text-forest hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+        {passwordError && (
+          <div role="alert" className="flex items-center justify-center gap-2 text-sm text-stamp">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {passwordError}
+          </div>
+        )}
+      </form>
+
+      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-cocoa-muted">
+        <span className="h-px flex-1 bg-line" />
+        or
+        <span className="h-px flex-1 bg-line" />
       </div>
 
-      <section className="rounded-2xl border border-border bg-white p-6 md:p-8">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">Returning student</p>
-        <h2 className="mt-1 text-lg font-bold text-ink">Sign in</h2>
-        <p className="mt-1 text-sm text-slate">Use the email and password your teacher gave you.</p>
+      <button
+        type="button"
+        onClick={handleGoogleSignIn}
+        disabled={googleLoading}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-butter text-sm font-bold text-cocoa transition-colors hover:bg-peach disabled:pointer-events-none disabled:opacity-50"
+      >
+        <GoogleIcon className="h-4 w-4" />
+        {googleLoading ? "Redirecting..." : "Continue with Google"}
+      </button>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-5">
-          <div>
-            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border px-4 py-2.5 text-sm focus:border-primary"
-            />
-          </div>
+      {(googleError || urlError) && (
+        <div role="alert" className="mt-4 flex items-center justify-center gap-2 text-sm text-stamp">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {googleError || (urlError && ERROR_MESSAGES[urlError]) || "Something went wrong signing you in."}
+        </div>
+      )}
 
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-border px-4 py-2.5 text-sm focus:border-primary"
-            />
-          </div>
-
-          {(error || oauthError) && (
-            <p role="alert" className="text-sm text-coral">
-              {error || "Google sign-up didn't go through. Please try again."}
-            </p>
-          )}
-
-          <Button type="submit" variant="secondary" size="lg" className="w-full border-primary text-primary">
-            {loading ? "Signing in..." : "Sign in"}
-          </Button>
-        </form>
-      </section>
-
-      <p className="text-center text-xs text-slate">
-        Not sure which one applies to you? Message us on WhatsApp and we&apos;ll help.
-      </p>
+      <p className="mt-5 text-xs text-cocoa-muted">Not sure if you&apos;re enrolled yet? Message us on WhatsApp.</p>
     </div>
   );
 }

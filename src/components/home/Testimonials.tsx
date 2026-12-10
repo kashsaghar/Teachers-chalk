@@ -1,12 +1,12 @@
 import { TestimonialCard } from "@/components/ui/TestimonialCard";
 import { Reveal } from "@/components/ui/Reveal";
-import { testimonials } from "@/data/testimonials";
+import type { Testimonial } from "@/data/testimonials";
 
-export function Testimonials() {
+export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
   const track = testimonials.length > 0 ? [...testimonials, ...testimonials] : [];
 
   return (
-    <section className="bg-cream py-16 md:py-20">
+    <section className="bg-cream py-20 md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <div className="relative overflow-hidden rounded-[44px] bg-sage p-8 md:p-12">
           <div className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-sage/60" aria-hidden="true" />

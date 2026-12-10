@@ -66,11 +66,11 @@ export function CourseFinder() {
   };
 
   return (
-    <section className="bg-cream py-16 md:py-20">
+    <section className="bg-cream py-20 md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <Reveal className="mx-auto grid max-w-4xl overflow-hidden rounded-[36px] bg-white shadow-[0_24px_60px_rgba(71,60,51,0.10)] md:grid-cols-[1.3fr_1fr]">
           <div
-            className="relative px-6 py-8 md:px-10 md:py-10"
+            className="relative py-8 pl-6 pr-6 md:py-10 md:pl-16 md:pr-10"
             style={{
               backgroundImage: "repeating-linear-gradient(white 0 37px, var(--color-sage-tint) 37px 38px)",
             }}
@@ -95,6 +95,19 @@ export function CourseFinder() {
               <Step step={2} label="Board" active={step >= 2} />
               <Step step={3} label="Subject" active={step >= 3} />
             </div>
+
+            {program && step < 4 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-full bg-sage-tint px-3 py-1 text-xs font-semibold text-deep">
+                  {program.label}
+                </span>
+                {board && (
+                  <span className="rounded-full bg-butter-tint px-3 py-1 text-xs font-semibold text-cocoa">
+                    {board}
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="mt-6">
               {step === 1 && (

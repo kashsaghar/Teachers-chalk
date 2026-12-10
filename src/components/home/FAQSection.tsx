@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Hand, Plus } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
-import { faq } from "@/data/faq";
+import type { FaqItem } from "@/data/faq";
 
 function AccordionItem({
   question,
@@ -39,24 +39,24 @@ function AccordionItem({
   );
 }
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faq.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
-    },
-  })),
-};
-
-export function FAQSection() {
+export function FAQSection({ faq }: { faq: FaqItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
-    <section id="faq" className="bg-cream py-16 md:py-20">
+    <section id="faq" className="bg-cream py-20 md:py-28">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="mx-auto max-w-[1100px] px-4 md:px-6">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.7fr] lg:items-start">

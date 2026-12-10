@@ -17,7 +17,7 @@ export function StudentsPanel() {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [creating, setCreating] = useState(false);
-  const [lastCreated, setLastCreated] = useState<{ email: string; tempPassword: string } | null>(null);
+  const [lastCreated, setLastCreated] = useState<string | null>(null);
   const [tagInputs, setTagInputs] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +59,7 @@ export function StudentsPanel() {
       return;
     }
 
-    setLastCreated({ email, tempPassword: data.tempPassword });
+    setLastCreated(email);
     setEmail("");
     setFullName("");
     loadStudents();
@@ -88,10 +88,10 @@ export function StudentsPanel() {
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-white p-6">
-      <h2 className="text-lg font-bold text-ink">Students</h2>
+    <section className="rounded-[26px] bg-white p-6 shadow-[0_18px_40px_rgba(71,60,51,0.14)]">
+      <h2 className="font-heading text-lg font-extrabold text-deep">Students</h2>
 
-      <form onSubmit={handleCreate} className="mt-4 space-y-3 rounded-xl bg-mist p-4">
+      <form onSubmit={handleCreate} className="mt-4 space-y-3 rounded-[22px] bg-sage-tint p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input
             type="email"
@@ -99,44 +99,43 @@ export function StudentsPanel() {
             placeholder="Student email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-xl border border-border px-3 py-2 text-sm focus:border-primary"
+            className="min-h-11 rounded-full border-[1.5px] border-line bg-cream px-4 py-2 text-sm focus:border-forest focus:outline-none"
           />
           <input
             type="text"
             placeholder="Full name (optional)"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="rounded-xl border border-border px-3 py-2 text-sm focus:border-primary"
+            className="min-h-11 rounded-full border-[1.5px] border-line bg-cream px-4 py-2 text-sm focus:border-forest focus:outline-none"
           />
         </div>
         <Button type="submit" size="md">
-          {creating ? "Creating..." : "Create student account"}
+          {creating ? "Adding..." : "Pre-register student"}
         </Button>
-        {error && <p className="text-sm text-coral">{error}</p>}
+        {error && <p className="text-sm text-stamp">{error}</p>}
       </form>
 
       {lastCreated && (
-        <div className="mt-3 rounded-xl border border-accent-dark bg-accent/20 p-3 text-sm">
-          Created <strong>{lastCreated.email}</strong>. Temporary password (copy and send to the student — it
-          won&apos;t be shown again):{" "}
-          <code className="rounded bg-white px-1.5 py-0.5">{lastCreated.tempPassword}</code>
+        <div className="mt-3 rounded-[18px] border border-butter bg-butter-tint p-3 text-sm text-cocoa">
+          Added <strong>{lastCreated}</strong>. Tell them to sign in with Google using this exact email — their
+          access tags below are already waiting.
         </div>
       )}
 
       <div className="mt-6 space-y-4">
-        {students === null && <p className="text-sm text-slate">Loading...</p>}
+        {students === null && <p className="text-sm text-cocoa-muted">Loading...</p>}
         {students?.map((student) => (
-          <div key={student.id} className="rounded-xl border border-border p-4">
-            <p className="text-sm font-semibold text-ink">
+          <div key={student.id} className="rounded-[22px] border border-line p-4">
+            <p className="text-sm font-semibold text-cocoa">
               {student.full_name || student.email} {student.role === "admin" && "(admin)"}
             </p>
-            <p className="text-xs text-slate">{student.email}</p>
+            <p className="text-xs text-cocoa-muted">{student.email}</p>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
               {student.access_tags.map((tag) => (
                 <span
                   key={tag}
-                  className="flex items-center gap-1 rounded-full bg-mist px-3 py-1 text-xs text-ink"
+                  className="flex items-center gap-1 rounded-full bg-sage-tint px-3 py-1 text-xs text-cocoa"
                 >
                   {tag}
                   <button onClick={() => removeTag(student.id, tag)} aria-label={`Remove ${tag}`}>
@@ -152,12 +151,12 @@ export function StudentsPanel() {
                 placeholder="e.g. physics-o-level"
                 value={tagInputs[student.id] || ""}
                 onChange={(e) => setTagInputs((prev) => ({ ...prev, [student.id]: e.target.value }))}
-                className="min-h-11 flex-1 rounded-full border border-border px-3 py-1.5 text-sm focus:border-primary"
+                className="min-h-11 flex-1 rounded-full border-[1.5px] border-line bg-cream px-4 py-1.5 text-sm focus:border-forest focus:outline-none"
               />
               <button
                 onClick={() => addTag(student.id)}
                 aria-label="Add tag"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-bg"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-cream"
               >
                 <Plus className="h-4 w-4" />
               </button>

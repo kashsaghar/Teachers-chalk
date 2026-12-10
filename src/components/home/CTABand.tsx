@@ -2,13 +2,15 @@
 
 import { GraduationCap, Phone, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { site } from "@/data/site";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 import { trackWhatsAppClick } from "@/lib/analytics";
 
-export function CTABand() {
+type CtaBandContent = { eyebrow: string; heading: string; buttonLabel: string; badge: string };
+type CtaBandPhone = { phone: string; phoneHref: string };
+
+export function CTABand({ content, phone }: { content: CtaBandContent; phone: CtaBandPhone }) {
   return (
-    <section className="bg-cream py-16">
+    <section className="bg-cream py-20 md:py-24">
       <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[48px] bg-butter px-6 py-16 text-center md:px-12">
         <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-peach opacity-70" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-12 left-32 h-28 w-28 rounded-full bg-sage opacity-60" aria-hidden="true" />
@@ -26,14 +28,14 @@ export function CTABand() {
             </span>
           </div>
           <span className="mt-2 rounded-full bg-deep px-3 py-1 text-[11px] font-bold tracking-wide text-cream">
-            New session · May/June 2027
+            {content.badge}
           </span>
         </div>
 
         <div className="relative z-10">
-          <p className="font-caveat text-2xl font-semibold text-cocoa">your future won&apos;t wait</p>
+          <p className="font-caveat text-2xl font-semibold text-cocoa">{content.eyebrow}</p>
           <h2 className="mx-auto mt-1 max-w-xl font-heading text-3xl font-extrabold text-deep md:text-5xl">
-            Book your free demo today
+            {content.heading}
           </h2>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button
@@ -43,13 +45,13 @@ export function CTABand() {
               className="relative tc-ring-pulse"
               onClick={() => trackWhatsAppClick("cta_band")}
             >
-              Chat on WhatsApp
+              {content.buttonLabel}
             </Button>
             <a
-              href={site.phoneHref}
+              href={phone.phoneHref}
               className="inline-flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-base font-bold text-cocoa"
             >
-              <Phone className="h-4 w-4" /> {site.phone}
+              <Phone className="h-4 w-4" /> {phone.phone}
             </a>
           </div>
         </div>

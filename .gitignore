@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design & content reference material — working files used to produce the
+# real app assets (e.g. public/teachers/*, src/data/*.ts), not consumed by
+# the app itself at build or run time.
+/design-reference/
+/Teachers/
+/image.png

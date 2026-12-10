@@ -22,7 +22,7 @@ const POSITIONS = [
 
 export function HowItWorks() {
   return (
-    <section className="bg-deep py-16 text-cream md:py-20">
+    <section className="bg-deep py-20 text-cream md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <SectionHeading eyebrow="Getting started" title="How it works" light />
 

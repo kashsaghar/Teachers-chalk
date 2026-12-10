@@ -11,26 +11,38 @@ import { Testimonials } from "@/components/home/Testimonials";
 import { CTABand } from "@/components/home/CTABand";
 import { FAQSection } from "@/components/home/FAQSection";
 import { getAllVideos } from "@/lib/youtube";
+import { getHomepageSections } from "@/lib/cms/homepageSections";
+import { getResolvedSubjects } from "@/lib/cms/subjects";
+import { getResolvedTeachers } from "@/lib/cms/teacherProfiles";
+import { getSiteSettings } from "@/lib/cms/siteSettings";
 
 export const revalidate = 86400;
 
 export default async function Home() {
-  const videos = await getAllVideos();
+  const [videos, sections, subjects, teachers, settings] = await Promise.all([
+    getAllVideos(),
+    getHomepageSections(),
+    getResolvedSubjects(),
+    getResolvedTeachers(),
+    getSiteSettings(),
+  ]);
 
   return (
     <>
       <Hero />
-      <Stats />
+      {sections.stats.isVisible && <Stats stats={sections.stats.content.items} />}
       <Programs />
       <CourseFinder />
-      <Subjects videos={videos} />
+      <Subjects videos={videos} subjects={subjects} />
       <LatestLectures videos={videos} />
       <WhyUs />
       <HowItWorks />
-      <Teachers />
-      <Testimonials />
-      <CTABand />
-      <FAQSection />
+      <Teachers teachers={teachers} />
+      {sections.testimonials.isVisible && <Testimonials testimonials={sections.testimonials.content.items} />}
+      {sections.cta_band.isVisible && (
+        <CTABand content={sections.cta_band.content} phone={{ phone: settings.phone, phoneHref: settings.phoneHref }} />
+      )}
+      {sections.faq.isVisible && <FAQSection faq={sections.faq.content.items} />}
     </>
   );
 }

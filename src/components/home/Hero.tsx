@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { Atom, Calculator, Cpu, FlaskConical } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
-import { site } from "@/data/site";
+import { getSiteSettings } from "@/lib/cms/siteSettings";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 
 const HERO_LINES = ["New session.", "Bigger goals.", "Better results."];
@@ -17,7 +18,9 @@ const FLOAT_BADGES = [
 
 const MARQUEE_ITEMS = ["O Level", "A Level", "IGCSE", "GCSE", "Edexcel", "Group and one-on-one"];
 
-export function Hero() {
+export async function Hero() {
+  const settings = await getSiteSettings();
+
   return (
     <section className="relative overflow-hidden bg-cream">
       <div className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-sage opacity-35" aria-hidden="true" />
@@ -27,7 +30,9 @@ export function Hero() {
       <div className="pointer-events-none absolute left-20 bottom-28 hidden h-16 w-16 rounded-full bg-sand md:block" aria-hidden="true" />
 
       <Reveal className="relative z-10 mx-auto flex max-w-[860px] flex-col items-center px-4 pt-16 pb-10 text-center md:px-6 md:pt-20">
-        <Badge variant="coral">{site.announcementText}</Badge>
+        <Link href="/contact" className="transition-opacity hover:opacity-80">
+          <Badge variant="coral">{settings.announcementText}</Badge>
+        </Link>
 
         <h1 className="mt-6 font-heading text-[36px] font-extrabold leading-[1.05] tracking-tight text-deep md:text-[64px] lg:text-[84px]">
           {HERO_LINES.map((line, i) => (
@@ -55,6 +60,8 @@ export function Hero() {
                       />
                     </svg>
                   </span>
+                ) : i === 1 ? (
+                  <span className="text-peach">{line}</span>
                 ) : (
                   line
                 )}

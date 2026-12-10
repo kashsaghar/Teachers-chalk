@@ -7,13 +7,12 @@ import { AuthNavLink } from "@/components/auth/AuthNavLink";
 import { useAuthStatus } from "@/lib/useAuthStatus";
 import { programs } from "@/data/programs";
 import { subjects } from "@/data/subjects";
-import { site } from "@/data/site";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 import { trackWhatsAppClick } from "@/lib/analytics";
 
 const quickLinks = [
   { label: "Lectures", href: "/lectures" },
-  { label: "Teachers", href: "/teachers" },
+  { label: "Faculty", href: "/teachers" },
   { label: "Results", href: "/results" },
   { label: "FAQ", href: "/faq" },
 ];
@@ -54,7 +53,18 @@ function SocialButton({
   );
 }
 
-export function Footer() {
+type FooterSettings = {
+  name: string;
+  tagline: string;
+  phone: string;
+  phoneHref: string;
+  email: string;
+  youtubeUrl: string;
+  instagramUrl: string;
+  copyrightYear: number;
+};
+
+export function Footer({ settings }: { settings: FooterSettings }) {
   const auth = useAuthStatus();
 
   return (
@@ -68,9 +78,9 @@ export function Footer() {
           <div className="md:col-span-1">
             <div className="flex items-center gap-2">
               <PenTool className="h-6 w-6" />
-              <span className="font-heading text-lg font-extrabold">{site.name}</span>
+              <span className="font-heading text-lg font-extrabold">{settings.name}</span>
             </div>
-            <p className="mt-3 text-sm text-cream/70">{site.tagline}</p>
+            <p className="mt-3 text-sm text-cream/70">{settings.tagline}</p>
           </div>
 
           <FooterColumn title="Programs">
@@ -108,8 +118,8 @@ export function Footer() {
 
           <FooterColumn title="Contact">
             <li>
-              <a href={site.phoneHref} className="flex items-center gap-2 text-sm text-cream/80 hover:text-cream">
-                <Phone className="h-4 w-4" /> {site.phone}
+              <a href={settings.phoneHref} className="flex items-center gap-2 text-sm text-cream/80 hover:text-cream">
+                <Phone className="h-4 w-4" /> {settings.phone}
               </a>
             </li>
             <li>
@@ -123,18 +133,18 @@ export function Footer() {
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </a>
             </li>
-            {site.email && (
+            {settings.email && (
               <li>
-                <a href={`mailto:${site.email}`} className="flex items-center gap-2 text-sm text-cream/80 hover:text-cream">
-                  <Mail className="h-4 w-4" /> {site.email}
+                <a href={`mailto:${settings.email}`} className="flex items-center gap-2 text-sm text-cream/80 hover:text-cream">
+                  <Mail className="h-4 w-4" /> {settings.email}
                 </a>
               </li>
             )}
             <li className="flex gap-2 pt-1">
-              <SocialButton href={site.youtubeUrl} label="YouTube" className="bg-butter text-cocoa hover:bg-peach">
+              <SocialButton href={settings.youtubeUrl} label="YouTube" className="bg-butter text-cocoa hover:bg-peach">
                 <YoutubeIcon className="h-4 w-4" />
               </SocialButton>
-              <SocialButton href={site.instagramUrl} label="Instagram">
+              <SocialButton href={settings.instagramUrl} label="Instagram">
                 <InstagramIcon className="h-4 w-4" />
               </SocialButton>
             </li>
@@ -143,7 +153,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-cream/15 pt-6 text-xs text-cream/60 md:flex-row">
           <p>
-            © {site.copyrightYear} {site.name}. All rights reserved.
+            © {settings.copyrightYear} {settings.name}. All rights reserved.
           </p>
           <div className="flex gap-4">
             <span>Privacy</span>

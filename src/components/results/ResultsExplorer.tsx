@@ -4,16 +4,16 @@ import { useMemo, useState } from "react";
 import { TestimonialCard } from "@/components/ui/TestimonialCard";
 import { Button } from "@/components/ui/Button";
 import { subjects } from "@/data/subjects";
-import { testimonials } from "@/data/testimonials";
+import type { Testimonial } from "@/data/testimonials";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 
-export function ResultsExplorer() {
+export function ResultsExplorer({ testimonials }: { testimonials: Testimonial[] }) {
   const [subjectSlug, setSubjectSlug] = useState<string | null>(null);
   const [year, setYear] = useState<number | null>(null);
 
   const years = useMemo(
     () => Array.from(new Set(testimonials.map((t) => t.year).filter((y): y is number => !!y))).sort((a, b) => b - a),
-    []
+    [testimonials]
   );
 
   const subjectValue = subjects.find((s) => s.slug === subjectSlug)?.videoSubject ?? null;

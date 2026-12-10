@@ -29,6 +29,12 @@ export const subjects: Subject[] = [
     topics: ["Atomic Structure & Bonding", "Stoichiometry", "Organic Chemistry", "Acids, Bases & Salts", "Electrochemistry"],
   },
   {
+    slug: "biology",
+    label: "Biology",
+    videoSubject: "Biology",
+    topics: ["Cell Biology", "Genetics", "Human Physiology", "Ecology", "Plant Biology"],
+  },
+  {
     slug: "computer-science",
     label: "Computer Science",
     videoSubject: "Computer Science",

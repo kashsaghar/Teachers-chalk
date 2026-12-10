@@ -14,7 +14,7 @@ const CARD_STYLES: Record<string, { bg: string; text: string; tape: string; arro
 
 export function Programs() {
   return (
-    <section className="bg-cream py-16 md:py-20">
+    <section className="bg-cream py-20 md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <div className="text-center">
           <p className="font-caveat text-2xl text-forest">choose your path</p>

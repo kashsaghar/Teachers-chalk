@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
-import { site } from "@/data/site";
+import { getSiteSettings } from "@/lib/cms/siteSettings";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -27,37 +27,41 @@ const caveat = Caveat({
   weight: ["500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: `${site.name} | Online Tuition for O Level, A Level, IGCSE & Edexcel`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.tagline,
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    title: `${site.name} | Online Tuition for O Level, A Level, IGCSE & Edexcel`,
-    description: site.tagline,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} | Online Tuition for O Level, A Level, IGCSE & Edexcel`,
-    description: site.tagline,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${settings.name} | Online Tuition for O Level, A Level, IGCSE & Edexcel`,
+      template: `%s | ${settings.name}`,
+    },
+    description: settings.tagline,
+    openGraph: {
+      type: "website",
+      siteName: settings.name,
+      title: `${settings.name} | Online Tuition for O Level, A Level, IGCSE & Edexcel`,
+      description: settings.tagline,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${settings.name} | Online Tuition for O Level, A Level, IGCSE & Edexcel`,
+      description: settings.tagline,
+    },
+  };
+}
 
-const educationalOrgJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
-  name: site.name,
-  description: site.tagline,
-  url: siteUrl,
-  telephone: site.phone,
-  sameAs: [site.youtubeUrl, site.instagramUrl].filter(Boolean),
-};
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await getSiteSettings();
+  const educationalOrgJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: settings.name,
+    description: settings.tagline,
+    url: siteUrl,
+    telephone: settings.phone,
+    sameAs: [settings.youtubeUrl, settings.instagramUrl].filter(Boolean),
+  };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -74,11 +78,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <Header />
+        <Header settings={settings} />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
+        <Footer settings={settings} />
         <WhatsAppFloat />
         <Analytics />
       </body>

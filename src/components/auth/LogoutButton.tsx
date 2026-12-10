@@ -19,10 +19,10 @@ export function LogoutButton({ dark = false }: { dark?: boolean }) {
     <button
       onClick={handleLogout}
       className={cn(
-        "flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium",
+        "flex items-center gap-2 rounded-full border-[1.5px] px-4 py-2 text-sm font-medium transition-colors",
         dark
-          ? "border-bg/30 text-bg hover:border-bg hover:bg-bg/10"
-          : "border-border text-ink hover:border-primary hover:text-primary"
+          ? "border-cream/30 text-cream hover:border-cream hover:bg-cream/10"
+          : "border-cocoa text-cocoa hover:bg-cream"
       )}
     >
       <LogOut className="h-4 w-4" /> Sign out

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { ResultsExplorer } from "@/components/results/ResultsExplorer";
+import { getHomepageSections } from "@/lib/cms/homepageSections";
 
 export const metadata: Metadata = {
   title: "Results & Testimonials | Teacher's Chalk",
   description: "Real student results and testimonials from Teacher's Chalk students across O Level, A Level, IGCSE, GCSE and Edexcel.",
 };
 
-export default function ResultsPage() {
+export default async function ResultsPage() {
+  const sections = await getHomepageSections();
+
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
       <div className="mx-auto max-w-2xl text-center">
@@ -16,7 +19,7 @@ export default function ResultsPage() {
       </div>
 
       <div className="mt-10">
-        <ResultsExplorer />
+        <ResultsExplorer testimonials={sections.testimonials.content.items} />
       </div>
     </div>
   );

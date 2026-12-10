@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidEmail } from "@/lib/email";
@@ -28,12 +27,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "That doesn't look like a valid email address." }, { status: 400 });
   }
 
-  const tempPassword = randomBytes(9).toString("base64url");
-
+  // No password set — students only ever sign in via Google. This just
+  // pre-registers the email so you can assign tags before they first sign
+  // in; Supabase links their Google identity to this same account the
+  // moment they sign in with a matching email.
   const supabase = createAdminClient();
   const { data, error } = await supabase.auth.admin.createUser({
     email,
-    password: tempPassword,
     email_confirm: true,
   });
 
@@ -43,5 +43,5 @@ export async function POST(request: Request) {
     await supabase.from("profiles").update({ full_name: fullName }).eq("id", data.user.id);
   }
 
-  return NextResponse.json({ id: data.user.id, email, tempPassword });
+  return NextResponse.json({ id: data.user.id, email });
 }

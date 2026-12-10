@@ -32,7 +32,7 @@ const ICON_WRAP_STYLES = [
 
 export function WhyUs() {
   return (
-    <section className="bg-cream py-16 md:py-20">
+    <section className="bg-cream py-20 md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <SectionHeading eyebrow="Why families choose us" title="Why Teacher's Chalk" />
         <Reveal className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">

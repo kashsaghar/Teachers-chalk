@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { createBunnyVideo, getTusUploadAuth } from "@/lib/bunnyStream";
+import { listPrivateVideos, createPrivateVideo } from "@/lib/content/videos";
 
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("private_videos")
-    .select("id, title, subject, level, required_tag, bunny_video_id, created_at")
-    .order("created_at", { ascending: false });
-
+  const { data, error } = await listPrivateVideos(admin);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ videos: data });
 }
@@ -34,25 +28,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "title and requiredTag are required" }, { status: 400 });
   }
 
-  const bunnyVideoId = await createBunnyVideo(title);
-
-  const supabase = createAdminClient();
-  const { data: row, error } = await supabase
-    .from("private_videos")
-    .insert({
-      title,
-      description: description || null,
-      subject: subject || null,
-      level: level || null,
-      required_tag: requiredTag,
-      bunny_video_id: bunnyVideoId,
-    })
-    .select("id")
-    .single();
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  const upload = getTusUploadAuth(bunnyVideoId);
-
-  return NextResponse.json({ videoRowId: row.id, bunnyVideoId, upload });
+  try {
+    const result = await createPrivateVideo(admin, { title, description, subject, level, requiredTag });
+    return NextResponse.json(result);
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create video" }, { status: 500 });
+  }
 }

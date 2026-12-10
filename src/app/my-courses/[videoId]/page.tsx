@@ -28,11 +28,11 @@ export default async function PrivateLecturePage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 md:px-6">
-      <Link href="/my-courses" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+      <Link href="/my-courses" className="inline-flex items-center gap-1 text-sm font-medium text-forest hover:underline">
         <ArrowLeft className="h-4 w-4" /> Back to my courses
       </Link>
 
-      <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl bg-black">
+      <div className="mt-4 aspect-video w-full overflow-hidden rounded-[26px] bg-black">
         <iframe
           src={embedUrl}
           title={video.title}
@@ -42,8 +42,8 @@ export default async function PrivateLecturePage({
         />
       </div>
 
-      <h1 className="mt-6 text-2xl font-extrabold text-ink">{video.title}</h1>
-      {video.description && <p className="mt-2 whitespace-pre-line text-sm text-slate">{video.description}</p>}
+      <h1 className="mt-6 font-heading text-2xl font-extrabold text-deep">{video.title}</h1>
+      {video.description && <p className="mt-2 whitespace-pre-line text-sm text-cocoa-muted">{video.description}</p>}
     </div>
   );
 }

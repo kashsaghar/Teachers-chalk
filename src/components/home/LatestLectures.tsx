@@ -12,7 +12,7 @@ export function LatestLectures({ videos }: { videos: Video[] }) {
   if (latest.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden bg-cream py-16 md:py-20">
+    <section className="relative overflow-hidden bg-cream py-20 md:py-28">
       <svg
         aria-hidden="true"
         className="absolute left-0 top-0 h-10 w-full md:h-14"

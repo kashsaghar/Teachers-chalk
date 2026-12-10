@@ -40,7 +40,7 @@ export function Button({
   disabled = false,
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors duration-200 min-h-11",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold transition-colors duration-200 min-h-11",
     variantClasses[variant],
     sizeClasses[size],
     disabled && "pointer-events-none cursor-not-allowed opacity-50",

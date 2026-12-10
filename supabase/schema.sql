@@ -18,6 +18,7 @@ alter table public.profiles enable row level security;
 -- Everyone can read only their own profile row via the anon/authenticated key.
 -- All admin reads/writes on this table happen server-side with the service
 -- role key, which bypasses RLS entirely, so no admin policy is needed here.
+drop policy if exists "Users can view their own profile" on public.profiles;
 create policy "Users can view their own profile"
   on public.profiles for select
   using (auth.uid() = id);
@@ -58,3 +59,24 @@ alter table public.private_videos enable row level security;
 -- No select policy: this table is only ever queried server-side with the
 -- service role key (which bypasses RLS), after checking the student's
 -- access_tags in application code. The anon/authenticated key gets nothing.
+
+-- Private notes (PDF/doc/image files), stored in the "notes" Supabase
+-- Storage bucket. Run `npm run setup-notes-storage` once to create that
+-- bucket before uploading any notes from the admin panel.
+create table if not exists public.private_notes (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  teacher text,
+  subject text,
+  level text,
+  topic text,
+  required_tag text not null,
+  file_path text not null,
+  file_name text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.private_notes enable row level security;
+-- Same access model as private_videos: server-side only via the service
+-- role key, gated in application code by the student's access_tags.

@@ -1,6 +1,6 @@
 export type Level = "O Level" | "A Level" | "IGCSE" | "GCSE" | "AS" | "A2";
 export type Board = "CAIE" | "Edexcel";
-export type Subject = "Physics" | "Maths" | "Chemistry" | "Computer Science" | "Commerce";
+export type Subject = "Physics" | "Maths" | "Chemistry" | "Biology" | "Computer Science" | "Commerce";
 
 export type VideoTags = {
   level?: Level;
@@ -38,6 +38,7 @@ const SUBJECT_PATTERNS: Array<[RegExp, Subject]> = [
   [/\bphysics\b|\bphy\b/i, "Physics"],
   [/\bmath(s|ematics)?\b/i, "Maths"],
   [/\bchem(istry)?\b/i, "Chemistry"],
+  [/\bbio(logy)?\b/i, "Biology"],
   [/\bcomputer\s*science\b|\bcomputing\b|\bics\b/i, "Computer Science"],
   [/\baccounting\b|\bbusiness\b|\beconomics\b|\bcommerce\b/i, "Commerce"],
 ];

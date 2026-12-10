@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isValidEmail } from "@/lib/email";
+import { decideTeacherInvite } from "@/lib/content/teacherInvite";
+
+export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, email, full_name, role, is_active, created_at")
+    .eq("role", "teacher")
+    .order("created_at", { ascending: false });
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ teachers: data });
+}
+
+export async function POST(request: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const { email, fullName } = (await request.json()) as { email?: string; fullName?: string };
+  if (!email) return NextResponse.json({ error: "email is required" }, { status: 400 });
+  if (!isValidEmail(email)) {
+    return NextResponse.json({ error: "That doesn't look like a valid email address." }, { status: 400 });
+  }
+
+  const supabase = createAdminClient();
+  const { data: existingProfile } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .eq("email", email)
+    .maybeSingle();
+
+  const decision = decideTeacherInvite(existingProfile);
+
+  if (decision.action === "blocked") {
+    return NextResponse.json({ error: "This email already belongs to an admin account." }, { status: 409 });
+  }
+
+  const origin = new URL(request.url).origin;
+
+  if (decision.action === "invite") {
+    const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
+      redirectTo: `${origin}/auth/set-password`,
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    await supabase.from("profiles").update({ role: "teacher", full_name: fullName || null }).eq("id", data.user.id);
+    return NextResponse.json({ id: data.user.id, email, invited: true });
+  }
+
+  // promote-existing: an account for this email already exists (pre-registered
+  // student or a Google-only signup) — update their role in place rather than
+  // creating a second auth.users row, and send a password-set link since they
+  // may not have one yet.
+  const { error: updateError } = await supabase
+    .from("profiles")
+    .update({ role: "teacher", ...(fullName ? { full_name: fullName } : {}) })
+    .eq("id", decision.userId);
+  if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
+
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/set-password` });
+  return NextResponse.json({ id: decision.userId, email, invited: false, promoted: true });
+}

@@ -3,14 +3,16 @@ import { Phone, MessageCircle, Mail, Clock } from "lucide-react";
 import { DemoForm } from "@/components/contact/DemoForm";
 import { YoutubeIcon } from "@/components/ui/BrandIcons";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
-import { site } from "@/data/site";
+import { getSiteSettings } from "@/lib/cms/siteSettings";
 
 export const metadata: Metadata = {
   title: "Contact & Book a Free Demo | Teacher's Chalk",
   description: "Book a free demo class for O Level, A Level, IGCSE, GCSE or Edexcel tuition. Message us on WhatsApp or use the form.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const site = await getSiteSettings();
+
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
       <div className="mx-auto max-w-2xl text-center">

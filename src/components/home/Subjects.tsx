@@ -2,7 +2,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SubjectCard } from "@/components/ui/SubjectCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
-import { subjects } from "@/data/subjects";
+import type { Subject } from "@/data/subjects";
 import type { Video } from "@/types/video";
 
 const DOODLES = [
@@ -11,9 +11,9 @@ const DOODLES = [
   { text: "</>", className: "left-[28%] top-16 text-butter tc-bob-fast" },
 ];
 
-export function Subjects({ videos }: { videos: Video[] }) {
+export function Subjects({ videos, subjects }: { videos: Video[]; subjects: Subject[] }) {
   return (
-    <section className="bg-cream py-16 md:py-20">
+    <section className="bg-cream py-20 md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 md:px-6">
         <div className="relative">
           {DOODLES.map((d) => (
